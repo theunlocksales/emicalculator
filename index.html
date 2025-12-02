@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finnarrow - Premium EMI Calculator</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js for Graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #0f172a; /* Deep Navy */
+            --accent: #d97706;  /* Premium Gold/Amber */
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --border-radius: 20px;
+            --shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.1), 0 10px 20px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        /* Header */
+        .header {
+            background: var(--primary);
+            padding: 25px 40px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h2 {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            font-size: 1.5rem;
+        }
+
+        .brand-mark {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* Main Content Grid */
+        .calculator-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 40px;
+        }
+
+        /* Left Column: Inputs */
+        .input-section {
+            padding-right: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 35px;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .label-row label {
+            font-weight: 500;
+            color: var(--text-main);
+            font-size: 1.1rem;
+        }
+
+        .input-control {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-weight: 600;
+            color: var(--primary);
+            width: 140px;
+            text-align: right;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-control input {
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: right;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+            outline: none;
+        }
+
+        .input-control span {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-left: 5px;
+        }
+
+        .input-control:focus-within {
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.1);
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            margin-top: 10px;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            margin-top: -10px;
+            box-shadow: 0 2px 6px rgba(217, 119, 6, 0.4);
+            border: 2px solid #fff;
+            transition: transform 0.1s ease;
+        }
+
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #e2e8f0;
+            border-radius: 3px;
+        }
+
+        /* Right Column: Results */
+        .result-section {
+            background: linear-gradient(145deg, #f8fafc, #f1f5f9);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .emi-display {
+            margin-bottom: 30px;
+        }
+
+        .emi-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .emi-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+        }
+        
+        .emi-sub {
+            font-size: 1rem;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 250px;
+            margin: 0 auto;
+        }
+
+        .breakdown {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .breakdown-item {
+            text-align: center;
+        }
+
+        .breakdown-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .dot.principal { background-color: var(--primary); }
+        .dot.interest { background-color: var(--accent); }
+
+        .breakdown-value {
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 1.1rem;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .calculator-wrapper {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+
+            .input-section {
+                padding-right: 0;
+            }
+
+            .emi-value {
+                font-size: 2.5rem;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>Finnarrow<span class="brand-mark">.</span></h2>
+        <div style="font-size: 0.9rem; opacity: 0.8;">EMI Calculator</div>
+    </div>
+
+    <div class="calculator-wrapper">
+        <!-- Left Side: Controls -->
+        <div class="input-section">
+            <!-- Loan Amount -->
+            <div class="input-group">
+                <div class="label-row">
+                    <label>Loan Amount</label>
+                    <div class="input-control">
+                        <span>₹</span>
+                        <input type="text" id="amount-text" value="50,00,000">
+                    </div>
+                </div>
+                <input type="range" id="amount-range" min="100000" max="100000000" step="10000" value="5000000">
+            </div>
+
+            <!-- Interest Rate -->
+            <div class="input-group">
+                <div class="label-row">
+                    <label>Interest Rate (p.a)</label>
+                    <div class="input-control">
+                        <input type="number" id="rate-text" value="10.5" step="0.1">
+                        <span>%</span>
+                    </div>
+                </div>
+                <input type="range" id="rate-range" min="1" max="30" step="0.1" value="10.5">
+            </div>
+
+            <!-- Tenure -->
+            <div class="input-group">
+                <div class="label-row">
+                    <label>Loan Tenure</label>
+                    <div class="input-control">
+                        <input type="number" id="tenure-text" value="15">
+                        <span>Yr</span>
+                    </div>
+                </div>
+                <input type="range" id="tenure-range" min="1" max="30" step="1" value="15">
+            </div>
+        </div>
+
+        <!-- Right Side: Visualization -->
+        <div class="result-section">
+            <div class="emi-display">
+                <div class="emi-label">Your Monthly EMI</div>
+                <div class="emi-value" id="emi-result">₹ 55,250</div>
+                <div class="emi-sub">per month</div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="emiChart"></canvas>
+            </div>
+
+            <div class="breakdown">
+                <div class="breakdown-item">
+                    <div class="breakdown-label"><span class="dot principal"></span> Principal Amount</div>
+                    <div class="breakdown-value" id="principal-result">₹ 50,00,000</div>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-label"><span class="dot interest"></span> Total Interest</div>
+                    <div class="breakdown-value" id="interest-result">₹ 24,50,000</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Elements
+    const amountRange = document.getElementById('amount-range');
+    const amountText = document.getElementById('amount-text');
+    const rateRange = document.getElementById('rate-range');
+    const rateText = document.getElementById('rate-text');
+    const tenureRange = document.getElementById('tenure-range');
+    const tenureText = document.getElementById('tenure-text');
+
+    // Results
+    const emiResult = document.getElementById('emi-result');
+    const principalResult = document.getElementById('principal-result');
+    const interestResult = document.getElementById('interest-result');
+
+    // Chart
+    let emiChart;
+
+    // Formatter for Currency
+    const formatter = new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        maximumFractionDigits: 0
+    });
+
+    // Formatting function removing currency symbol for inputs if needed
+    function formatNumber(num) {
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    function parseFormattedNumber(str) {
+        return parseFloat(str.replace(/,/g, '')) || 0;
+    }
+
+    // Initialize Chart
+    function initChart() {
+        const ctx = document.getElementById('emiChart').getContext('2d');
+        emiChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Principal', 'Interest'],
+                datasets: [{
+                    data: [50, 50],
+                    backgroundColor: ['#0f172a', '#d97706'], // Matches CSS variables
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                cutout: '75%',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let value = context.raw;
+                                return formatter.format(value);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Calculation Logic
+    function calculateEMI() {
+        let P = parseFloat(amountRange.value);
+        let r = parseFloat(rateRange.value);
+        let n = parseFloat(tenureRange.value);
+
+        // Sync text inputs
+        amountText.value = formatNumber(P);
+        rateText.value = r;
+        tenureText.value = n;
+
+        // Calculation
+        let monthlyRate = r / 12 / 100;
+        let months = n * 12;
+        
+        let emi = 0;
+        let totalPayment = 0;
+        let totalInterest = 0;
+
+        if (P > 0 && r > 0 && n > 0) {
+            emi = P * monthlyRate * (Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+            totalPayment = emi * months;
+            totalInterest = totalPayment - P;
+        }
+
+        // Update UI
+        emiResult.innerText = formatter.format(emi);
+        principalResult.innerText = formatter.format(P);
+        interestResult.innerText = formatter.format(totalInterest);
+
+        // Update Chart
+        if(emiChart) {
+            emiChart.data.datasets[0].data = [P, totalInterest];
+            emiChart.update();
+        }
+        
+        // Update Slider Backgrounds (Progress Effect)
+        updateSliderStyle(amountRange);
+        updateSliderStyle(rateRange);
+        updateSliderStyle(tenureRange);
+    }
+
+    // Fill effect for sliders
+    function updateSliderStyle(slider) {
+        const value = (slider.value - slider.min) / (slider.max - slider.min) * 100;
+        slider.style.background = `linear-gradient(to right, #0f172a 0%, #0f172a ${value}%, #e2e8f0 ${value}%, #e2e8f0 100%)`;
+    }
+
+    // Event Listeners for Ranges
+    [amountRange, rateRange, tenureRange].forEach(el => {
+        el.addEventListener('input', calculateEMI);
+    });
+
+    // Event Listeners for Text Inputs
+    amountText.addEventListener('change', function() {
+        let val = parseFormattedNumber(this.value);
+        if(val > 100000000) val = 100000000; 
+        if(val < 100000) val = 100000;
+        amountRange.value = val;
+        calculateEMI();
+    });
+
+    rateText.addEventListener('change', function() {
+        let val = parseFloat(this.value);
+        if(val > 30) val = 30;
+        if(val < 1) val = 1;
+        rateRange.value = val;
+        calculateEMI();
+    });
+
+    tenureText.addEventListener('change', function() {
+        let val = parseFloat(this.value);
+        if(val > 30) val = 30;
+        if(val < 1) val = 1;
+        tenureRange.value = val;
+        calculateEMI();
+    });
+
+    // Initial Load
+    initChart();
+    calculateEMI();
+
+</script>
+
+</body>
+</html>
